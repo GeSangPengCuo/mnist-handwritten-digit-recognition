@@ -2,3 +2,4 @@ tensorflow>=2.10
 flask>=3.0
 pillow>=9.0
 numpy>=1.23
+matplotlib>=3.5

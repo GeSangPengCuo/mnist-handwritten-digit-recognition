@@ -2,7 +2,7 @@
 """
 MNIST 手写数字识别 · 图片上传小页面
 运行：
-    C:\\Users\\Anli0\\miniconda3\\envs\\tf_latest\\python.exe web_app.py
+    python web_app.py
 然后浏览器打开：http://127.0.0.1:5000
 """
 import base64
@@ -17,7 +17,10 @@ from PIL import Image
 from flask import Flask, request, render_template_string
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "my_mnist_model.keras")
+# 优先加载卷积网络模型；若尚未训练，则回退到早期的全连接模型
+CNN_MODEL = os.path.join(BASE_DIR, "cnn_mnist_model.keras")
+MLP_MODEL = os.path.join(BASE_DIR, "my_mnist_model.keras")
+MODEL_PATH = CNN_MODEL if os.path.exists(CNN_MODEL) else MLP_MODEL
 
 app = Flask(__name__)
 model = tf.keras.models.load_model(MODEL_PATH)
@@ -59,7 +62,8 @@ def preprocess(image: Image.Image) -> np.ndarray:
     canvas.paste(resized, ((28 - new_w) // 2, (28 - new_h) // 2))
 
     x = np.array(canvas, dtype=np.float32) / 255.0
-    return x.reshape(1, 28, 28), canvas
+    # 卷积模型的输入形状为 (1, 28, 28, 1)
+    return x.reshape(1, 28, 28, 1), canvas
 
 
 def image_to_data_uri(img: Image.Image) -> str:
@@ -127,7 +131,7 @@ PAGE = """
       <div class="meta">
         <div>置信度：{{ '%.1f'|format(result.confidence * 100) }}%</div>
         <div class="bar"><i style="width:{{ result.confidence * 100 }}%"></i></div>
-        <div class="small">模型：MLP（Flatten + Dense + Dense），输入 28×28 灰度图</div>
+        <div class="small">模型：CNN（4 层卷积 + 批归一化 + 全连接分类头），输入 28×28 灰度图</div>
         <div class="imgs">
           <figure><img src="{{ result.original }}"><figcaption>原图</figcaption></figure>
           <figure><img src="{{ result.processed }}"><figcaption>预处理后</figcaption></figure>

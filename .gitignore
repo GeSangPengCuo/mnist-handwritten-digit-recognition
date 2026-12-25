@@ -12,6 +12,10 @@ venv/
 # TensorBoard 日志
 logs/
 
+# 训练中间产物（指标与曲线可重新生成，不入库）
+outputs/logs/
+outputs/screenshots/
+
 # 系统文件
 .DS_Store
 Thumbs.db
